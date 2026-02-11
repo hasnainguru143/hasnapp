@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HasnApp Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GOOGLE ADSENSE SDK -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1048277430251241" crossorigin="anonymous"></script>
+    
+    <style>
+        body { background-color: #0f172a; color: white; font-family: 'Segoe UI', sans-serif; padding-bottom: 90px; }
+        .hide { display: none !important; }
+        .show { display: block !important; }
+        .input-box { @apply w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-emerald-500 transition-all; }
+        
+        /* Sticky Bottom Ad Container */
+        .sticky-ad-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 40;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.5);
+        }
+        
+        /* Slider */
+        .slider-wrapper { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; scrollbar-width: none; }
+        .slide { flex: 0 0 90%; scroll-snap-align: center; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none;  scrollbar-width: none; }
+
+        /* Chatbot Animation */
+        .chat-enter { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800 px-4 py-3 shadow-md">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="location.reload()">
+                <img id="site-logo" src="https://cdn-icons-png.flaticon.com/512/873/873107.png" class="w-9 h-9 rounded bg-white p-1">
+                <div>
+                    <h1 class="font-bold text-lg tracking-wide leading-none">HasnApp</h1>
+                    <p class="text-[10px] text-emerald-400 font-medium">Official Store</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 items-center">
+                <div id="auth-section">
+                    <button onclick="openAuthModal()" class="text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 hover:border-emerald-500 transition text-slate-300">
+                        <i class="fa-regular fa-user mr-1"></i> Login
+                    </button>
+                </div>
+                <button onclick="handleUploadClick()" class="bg-emerald-600 hover:bg-emerald-500 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95">
+                    <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN VIEW -->
+    <div id="view-home">
+        
+        <!-- 1. TOP BANNER AD -->
+        <div class="mx-4 mt-4 bg-slate-800/50 min-h-[90px] rounded-xl border border-slate-700 flex items-center justify-center overflow-hidden">
+            <div id="ad-banner-top" class="w-full h-full flex items-center justify-center">
+                <span class="text-xs text-slate-600">BANNER AD SPACE</span>
+            </div>
+        </div>
+
+        <!-- Slider -->
+        <div class="slider-wrapper mb-6 px-4 mt-4" id="hero-slider">
+            <div class="slide h-44 bg-slate-800 rounded-2xl animate-pulse flex items-center justify-center text-slate-600 border border-slate-700">Loading Slides...</div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex gap-3 mb-6 overflow-x-auto pb-2 px-4 no-scrollbar">
+            <button onclick="filterApps('All')" class="px-5 py-2 rounded-full text-xs font-bold bg-emerald-600 text-white whitespace-nowrap shadow-lg">All</button>
+            <button onclick="filterApps('Games')" class="px-5 py-2 rounded-full text-xs font-bold bg-slate-800 border border-slate-700 whitespace-nowrap hover:border-emerald-500">Games</button>
+            <button onclick="filterApps('Apps')" class="px-5 py-2 rounded-full text-xs font-bold bg-slate-800 border border-slate-700 whitespace-nowrap hover:border-emerald-500">Apps</button>
+        </div>
+
+        <!-- App List -->
+        <div id="app-list" class="space-y-4 px-4 pb-4 min-h-[300px]">
+            <div class="text-center py-10 text-slate-500 text-sm"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Loading Store...</div>
+        </div>
+        
+        <!-- 2. NATIVE/MIDDLE AD -->
+        <div class="mx-4 bg-slate-800/50 h-[250px] mt-6 rounded-2xl border border-slate-600 flex items-center justify-center relative overflow-hidden">
+            <div id="ad-native" class="w-full h-full flex items-center justify-center">
+                <span class="text-xs text-slate-600">NATIVE AD SPACE</span>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="bg-slate-900 border-t border-slate-800 pt-10 pb-32 px-6 mt-10 rounded-t-3xl">
+            <div class="max-w-2xl mx-auto text-center md:text-left">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-white mb-2 flex items-center justify-center md:justify-start gap-2">
+                        <i class="fa-solid fa-circle-info text-emerald-500"></i> About HasnApp
+                    </h2>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        HasnApp Store ek community-driven platform hai jahan aap safe aur verified modded apps download kar sakte hain. Hum developers ko users se connect karte hain.
+                    </p>
+                </div>
+                
+                <!-- SOCIAL MEDIA LINKS -->
+                <div class="flex justify-center md:justify-start gap-4 mb-8">
+                    <!-- Facebook -->
+                    <a href="https://www.facebook.com/share/14cMVrckcZX/" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-500 hover:bg-white transition hover:-translate-y-1">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <!-- Instagram -->
+                    <a href="https://www.instagram.com/ansaribytes?igsh=b3M5YmZsMjlvZW1x" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-pink-500 hover:bg-white transition hover:-translate-y-1">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <!-- Telegram -->
+                    <a href="https://t.me/Ansaribytes" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sky-400 hover:bg-white transition hover:-translate-y-1">
+                        <i class="fa-brands fa-telegram"></i>
+                    </a>
+                    <!-- Email -->
+                    <a href="mailto:Hasnainguru9@gmail.com" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-red-500 hover:bg-white transition hover:-translate-y-1">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+                
+                <div class="text-xs text-slate-500 border-t border-slate-800 pt-4">
+                    &copy; 2026 HasnApp. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 3. STICKY BOTTOM AD -->
+    <div class="sticky-ad-container">
+        <div id="ad-sticky" class="w-[320px] h-[50px] flex items-center justify-center">
+            <span class="text-[10px] text-slate-500 font-bold opacity-50">STICKY AD SPACE</span>
+        </div>
+    </div>
+
+    <!-- VIEW: DETAILS MODAL -->
+    <div id="view-details" class="fixed inset-0 bg-[#0f172a] z-50 overflow-y-auto hide animate-slide-up">
+        <div class="sticky top-0 bg-[#0f172a]/95 p-4 border-b border-slate-800 flex gap-4 items-center z-10">
+            <button onclick="hideDetails()" class="w-10 h-10 rounded-full bg-slate-800 text-white hover:bg-slate-700"><i class="fa-solid fa-arrow-left"></i></button>
+            <span class="font-bold text-lg">Details</span>
+        </div>
+
+        <div class="p-5 max-w-2xl mx-auto pb-32">
+            <div id="detail-content"></div>
+            
+            <!-- REVIEWS SECTION -->
+            <div class="mt-8 pt-6 border-t border-slate-800">
+                <h3 class="font-bold text-lg text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-emerald-500"></i> Reviews & Comments
+                </h3>
+                
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 mb-6">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-xs text-slate-400">Rate this app:</span>
+                        <div class="flex gap-1 text-yellow-500 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                        </div>
+                    </div>
+                    <textarea id="review-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white outline-none focus:border-emerald-500 transition-all" rows="2" placeholder="Apna review likhein..."></textarea>
+                    <button onclick="addReview()" class="mt-3 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold w-full transition">Post Review</button>
+                </div>
+
+                <div id="comments-list" class="space-y-4">
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center font-bold text-xs text-white">R</div>
+                        <div>
+                            <p class="text-sm font-bold text-white">Rahul <span class="text-yellow-500 text-xs ml-2">★★★★★</span></p>
+                            <p class="text-xs text-slate-400 mt-1">Working perfectly! Thanks for the mod.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: UPLOAD FORM -->
+    <div id="upload-modal" class="fixed inset-0 bg-black/90 z-[60] hide overflow-y-auto">
+        <div class="p-4 max-w-lg mx-auto mt-6 pb-20">
+            <div class="flex justify-between items-center mb-6 bg-black/90 py-2 sticky top-0 z-10">
+                <h2 class="text-xl font-bold">Publish App</h2>
+                <button onclick="document.getElementById('upload-modal').classList.add('hide')" class="text-slate-400"><i class="fa-solid fa-xmark fa-xl"></i></button>
+            </div>
+
+            <div class="space-y-4">
+                <input id="up-name" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 outline-none text-white" placeholder="App Name *">
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="up-cat" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 outline-none text-white">
+                        <option>Games</option><option>Apps</option>
+                    </select>
+                    <input id="up-size" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 outline-none text-white" placeholder="Size (50MB)">
+                </div>
+                <input id="up-icon" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 outline-none text-white" placeholder="Icon URL *">
+                <input id="up-link" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 outline-none text-white" placeholder="Download Link *">
+                <textarea id="up-desc" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 outline-none text-white" rows="3" placeholder="Description..."></textarea>
+
+                <div class="bg-slate-800 p-4 rounded-xl border border-yellow-500/30 mt-2">
+                    <div class="flex justify-between mb-4">
+                        <span class="text-yellow-500 font-bold">Fee: ₹100</span>
+                    </div>
+                    
+                    <!-- Direct Payment Link Button -->
+                    <button onclick="payWithRazorpay()" class="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-bold text-white mb-2 shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Pay with Razorpay
+                    </button>
+                    
+                    <p class="text-center text-xs text-slate-500 mt-2 mb-2">Payment ke baad UTR/Transaction ID niche daalein:</p>
+                    <input id="up-utr" class="w-full bg-black border border-slate-700 rounded p-2 text-sm text-center text-white focus:border-emerald-500 outline-none" placeholder="Enter Transaction ID / UTR">
+                </div>
+
+                <button onclick="submitApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-4 rounded-xl font-bold text-white shadow-lg mt-2">Submit Application</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center hide backdrop-blur-sm">
+        <div class="bg-slate-900 p-8 rounded-3xl w-[90%] max-w-sm border border-slate-700 shadow-2xl relative">
+            <button onclick="document.getElementById('auth-modal').classList.add('hide')" class="absolute top-4 right-4 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div id="auth-box-login">
+                <h2 class="text-2xl font-bold text-white text-center mb-6">Login</h2>
+                <input type="email" id="login-email" class="w-full bg-black border border-slate-700 rounded-xl p-4 mb-3 text-white outline-none" placeholder="Email Address">
+                <input type="password" id="login-pass" class="w-full bg-black border border-slate-700 rounded-xl p-4 mb-6 text-white outline-none" placeholder="Password">
+                
+                <button onclick="loginUser()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3.5 rounded-xl font-bold text-white shadow-lg mb-3">Login</button>
+                <button onclick="googleLogin()" class="w-full bg-white text-black py-3.5 rounded-xl font-bold mb-4 flex items-center justify-center gap-2"><i class="fa-brands fa-google"></i> Login with Google</button>
+                
+                <p class="text-center text-slate-400 text-sm">New here? <button onclick="toggleAuth('signup')" class="text-emerald-500 font-bold">Create Account</button></p>
+            </div>
+
+            <div id="auth-box-signup" class="hide">
+                <h2 class="text-2xl font-bold text-white text-center mb-6">Create Account</h2>
+                <input type="email" id="signup-email" class="w-full bg-black border border-slate-700 rounded-xl p-4 mb-3 text-white outline-none" placeholder="Email Address">
+                <input type="password" id="signup-pass" class="w-full bg-black border border-slate-700 rounded-xl p-4 mb-6 text-white outline-none" placeholder="Create Password">
+                
+                <button onclick="signupUser()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3.5 rounded-xl font-bold text-white shadow-lg mb-4">Register</button>
+                
+                <p class="text-center text-slate-400 text-sm">Already have an account? <button onclick="toggleAuth('login')" class="text-emerald-500 font-bold">Login</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHATBOT BUTTON & WINDOW -->
+    <button onclick="toggleChat()" class="fixed bottom-28 right-4 bg-emerald-500 hover:bg-emerald-600 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-white z-50 transition-all hover:scale-110 active:scale-95 border-2 border-emerald-400">
+        <i class="fa-solid fa-robot text-2xl"></i>
+    </button>
+
+    <div id="chat-window" class="fixed bottom-44 right-4 w-80 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 hide chat-enter flex flex-col overflow-hidden">
+        <div class="bg-slate-800 p-4 border-b border-slate-700 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <h3 class="font-bold text-white text-sm">HasnBot Assistant</h3>
+            </div>
+            <button onclick="toggleChat()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="chat-messages" class="p-4 h-64 overflow-y-auto space-y-3 bg-[#0b1120]">
+            <div class="flex justify-start">
+                <div class="bg-slate-800 border border-slate-700 text-slate-200 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl text-xs max-w-[85%] shadow-sm">
+                    Hi! Welcome to HasnApp. Need help?
+                </div>
+            </div>
+        </div>
+        <div class="p-3 bg-slate-800 border-t border-slate-700 flex gap-2">
+            <input id="chat-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500" placeholder="Type a message..." onkeypress="handleChatEnter(event)">
+            <button onclick="sendMessage()" class="bg-emerald-600 hover:bg-emerald-500 text-white w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+        </div>
+    </div>
+
+    <!-- FIREBASE & LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+
+        // 🔥 PASTE YOUR FIREBASE CONFIG HERE 🔥
+        const firebaseConfig = {
+          apiKey: "AIzaSyDHMX_4jemKrEIQHSHu7YnEYcRv4tC6Nn4",
+          authDomain: "hasnapp.firebaseapp.com",
+          projectId: "hasnapp",
+          storageBucket: "hasnapp.firebasestorage.app",
+          messagingSenderId: "140062122922",
+          appId: "1:140062122922:web:6e7d06d52971b9ea47c1d3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        
+        let currentUser = null;
+        let allApps = [];
+
+        // --- AUTH ---
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            const authDiv = document.getElementById('auth-section');
+            if(user) {
+                const name = user.email ? user.email.split('@')[0] : "User";
+                authDiv.innerHTML = `<div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700"><i class="fa-solid fa-user-circle text-emerald-500"></i> <span class="text-xs text-white max-w-[60px] truncate">${name}</span> <button onclick="logout()" class="text-xs text-red-400 ml-1"><i class="fa-solid fa-power-off"></i></button></div>`;
+            } else {
+                authDiv.innerHTML = `<button onclick="openAuthModal()" class="text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 hover:border-emerald-500 transition text-slate-300"><i class="fa-regular fa-user mr-1"></i> Login</button>`;
+            }
+        });
+
+        window.openAuthModal = () => document.getElementById('auth-modal').classList.remove('hide');
+        
+        window.toggleAuth = (mode) => {
+            if(mode === 'signup') {
+                document.getElementById('auth-box-login').classList.add('hide');
+                document.getElementById('auth-box-signup').classList.remove('hide');
+            } else {
+                document.getElementById('auth-box-signup').classList.add('hide');
+                document.getElementById('auth-box-login').classList.remove('hide');
+            }
+        }
+
+        window.loginUser = async () => { 
+            const e = document.getElementById('login-email').value;
+            const p = document.getElementById('login-pass').value;
+            try { await signInWithEmailAndPassword(auth, e, p); document.getElementById('auth-modal').classList.add('hide'); } 
+            catch(err) { alert("Login Error: " + err.message); } 
+        }
+
+        window.signupUser = async () => { 
+            const e = document.getElementById('signup-email').value;
+            const p = document.getElementById('signup-pass').value;
+            try { await createUserWithEmailAndPassword(auth, e, p); document.getElementById('auth-modal').classList.add('hide'); alert("Registered Successfully!"); } 
+            catch(err) { alert("Signup Error: " + err.message); } 
+        }
+
+        window.googleLogin = async () => {
+            try { await signInWithPopup(auth, googleProvider); document.getElementById('auth-modal').classList.add('hide'); }
+            catch(err) { alert("Google Sign-In Error: " + err.message); }
+        }
+
+        window.logout = () => signOut(auth);
+
+        // --- DATA ---
+        window.onload = async () => {
+            loadSettings();
+            loadApps();
+        };
+
+        async function loadSettings() {
+            try {
+                const docSnap = await getDoc(doc(db, "settings", "global"));
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if(data.logoUrl) document.getElementById('site-logo').src = data.logoUrl;
+                    if(data.slides && data.slides.length > 0) {
+                        document.getElementById('hero-slider').innerHTML = data.slides.map(url => `
+                            <div class="slide h-44 rounded-2xl bg-cover bg-center border border-slate-700 shadow-lg relative overflow-hidden" style="background-image: url('${url}')"></div>
+                        `).join('');
+                    }
+                }
+            } catch(e) {}
+        }
+
+        async function loadApps() {
+            const q = query(collection(db, "apps"), where("status", "==", "approved"), orderBy("timestamp", "desc"));
+            const snap = await getDocs(q);
+            allApps = [];
+            snap.forEach(doc => allApps.push({ id: doc.id, ...doc.data() }));
+            renderApps(allApps);
+        }
+
+        window.renderApps = (list) => {
+            const container = document.getElementById('app-list');
+            container.innerHTML = list.length ? '' : '<div class="text-center py-10 text-slate-500">No apps found.</div>';
+            list.forEach(app => {
+                container.innerHTML += `
+                <div onclick="openDetails('${app.id}')" class="bg-slate-800 p-3 rounded-2xl flex items-center gap-4 border border-slate-700 shadow-sm active:scale-95 transition-all cursor-pointer">
+                    <img src="${app.icon}" class="w-14 h-14 rounded-xl bg-black object-cover shadow-md">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-white text-base truncate">${app.name}</h4>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[10px] bg-slate-700 px-2 rounded text-slate-300">${app.category}</span>
+                            <span class="text-[10px] text-emerald-400 font-bold">${app.size}</span>
+                        </div>
+                    </div>
+                    <button class="bg-[#0f172a] text-emerald-500 w-10 h-10 flex items-center justify-center rounded-xl border border-slate-700"><i class="fa-solid fa-download"></i></button>
+                </div>`;
+            });
+        }
+
+        window.filterApps = (cat) => renderApps(cat === 'All' ? allApps : allApps.filter(a => a.category === cat));
+
+        // --- DETAILS ---
+        window.openDetails = (id) => {
+            const app = allApps.find(a => a.id === id);
+            const html = `
+                <div class="flex gap-5 mb-6">
+                    <img src="${app.icon}" class="w-24 h-24 rounded-2xl bg-black shadow-2xl border border-slate-700 object-cover">
+                    <div class="flex-1 py-1">
+                        <h1 class="text-2xl font-bold text-white leading-tight mb-1">${app.name}</h1>
+                        <p class="text-emerald-400 text-sm font-medium mb-3">${app.devName || 'Unknown Dev'}</p>
+                        <span class="text-[10px] bg-blue-500/10 text-blue-400 px-2 py-1 rounded border border-blue-500/20"><i class="fa-solid fa-shield-halved"></i> Verified</span>
+                    </div>
+                </div>
+                <a href="${app.downloadLink}" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-emerald-500/20 mb-6 flex items-center justify-center gap-2 transition-transform active:scale-95"><i class="fa-solid fa-download"></i> Download APK</a>
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700"><h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Description</h3><p class="text-slate-300 text-sm leading-relaxed">${app.description}</p></div>
+            `;
+            document.getElementById('detail-content').innerHTML = html;
+            document.getElementById('view-details').classList.remove('hide');
+        }
+        
+        window.hideDetails = () => document.getElementById('view-details').classList.add('hide');
+
+        window.addReview = () => {
+            const text = document.getElementById('review-input').value;
+            if(!text) return;
+            const newComment = `
+                <div class="flex gap-3 animate-pulse">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-xs">U</div>
+                    <div><p class="text-sm font-bold">You <span class="text-yellow-500 text-xs">★★★★★</span></p><p class="text-xs text-slate-400">${text}</p></div>
+                </div>`;
+            document.getElementById('comments-list').innerHTML = newComment + document.getElementById('comments-list').innerHTML;
+            document.getElementById('review-input').value = '';
+        }
+
+        // --- UPLOAD ---
+        window.handleUploadClick = () => currentUser ? document.getElementById('upload-modal').classList.remove('hide') : openAuthModal();
+        
+        window.payWithRazorpay = () => {
+            // Direct Link Integration
+            const paymentLink = "https://razorpay.me/@mdhasnainansari?amount=ZFm4ghdmeB6pF5PK8Ki64w%3D%3D";
+            window.open(paymentLink, "_blank");
+            alert("Payment Page Opened! Pay karne ke baad Transaction ID copy karein aur yahan paste karein.");
+        }
+
+        window.submitApp = async () => {
+            const name = document.getElementById('up-name').value;
+            const link = document.getElementById('up-link').value;
+            const utr = document.getElementById('up-utr').value;
+            if(!name || !link) { alert("Fill all details"); return; }
+            if(!utr) { alert("Payment required"); return; }
+            try {
+                await addDoc(collection(db, "apps"), { name, category: document.getElementById('up-cat').value, size: document.getElementById('up-size').value, icon: document.getElementById('up-icon').value, downloadLink: link, description: document.getElementById('up-desc').value, utr, uploadedBy: currentUser.email, status: "pending", timestamp: Date.now() });
+                alert("Submitted!"); document.getElementById('upload-modal').classList.add('hide');
+            } catch(e) { alert(e.message); }
+        }
+
+        // --- CHATBOT ---
+        window.toggleChat = () => {
+            const chat = document.getElementById('chat-window');
+            if(chat.classList.contains('hide')) chat.classList.remove('hide');
+            else chat.classList.add('hide');
+        }
+
+        window.handleChatEnter = (e) => { if(e.key === 'Enter') sendMessage(); }
+
+        window.sendMessage = () => {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if(!msg) return;
+            const chatBox = document.getElementById('chat-messages');
+            chatBox.innerHTML += `<div class="flex justify-end"><div class="bg-emerald-600 text-white p-3 rounded-tl-xl rounded-tr-xl rounded-bl-xl text-xs max-w-[85%] shadow-sm mb-2">${msg}</div></div>`;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+            setTimeout(() => {
+                let reply = "Hello! How can I help you with HasnApp?";
+                if(msg.toLowerCase().includes('upload')) reply = "To upload, click the cloud icon. Login required.";
+                else if(msg.toLowerCase().includes('money')) reply = "Listing fee is ₹100 lifetime.";
+                chatBox.innerHTML += `<div class="flex justify-start"><div class="bg-slate-800 border border-slate-700 text-slate-200 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl text-xs max-w-[85%] shadow-sm mb-2">${reply}</div></div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

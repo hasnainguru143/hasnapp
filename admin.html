@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HasnApp Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #000000; color: white; font-family: sans-serif; }
+        .hide { display: none !important; }
+        .nav-btn.active { background-color: #10b981; color: white; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-view" class="flex flex-col items-center justify-center min-h-screen p-6">
+        <h1 class="text-3xl font-bold text-emerald-500 mb-6">ADMIN PANEL</h1>
+        <input type="password" id="admin-pass" class="bg-slate-900 border border-slate-800 p-4 rounded-xl text-center w-full max-w-sm mb-4" placeholder="Password">
+        <button onclick="login()" class="bg-emerald-600 w-full max-w-sm py-4 rounded-xl font-bold">LOGIN</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dash-view" class="hide">
+        
+        <!-- Navbar -->
+        <div class="sticky top-0 bg-slate-900 p-4 flex justify-between items-center border-b border-slate-800 z-50">
+            <h2 class="font-bold text-lg text-emerald-400">HasnApp Control</h2>
+            <button onclick="location.reload()" class="text-xs bg-red-900/30 text-red-400 px-3 py-1 rounded">Logout</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-3 gap-2 p-4">
+            <button onclick="switchTab('pending')" id="btn-pending" class="nav-btn active bg-slate-800 py-2 rounded-lg text-xs font-bold">Requests</button>
+            <button onclick="switchTab('manage')" id="btn-manage" class="nav-btn bg-slate-800 py-2 rounded-lg text-xs font-bold">My Apps</button>
+            <button onclick="switchTab('settings')" id="btn-settings" class="nav-btn bg-slate-800 py-2 rounded-lg text-xs font-bold">Settings</button>
+        </div>
+
+        <!-- 1. PENDING REQUESTS -->
+        <div id="tab-pending" class="p-4 space-y-4">
+            <h3 class="text-yellow-500 font-bold mb-2">User Uploads</h3>
+            <div id="pending-list" class="space-y-3">Loading...</div>
+        </div>
+
+        <!-- 2. MANAGE APPS (Add/Delete) -->
+        <div id="tab-manage" class="p-4 hide">
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 mb-6">
+                <h3 class="font-bold mb-4 text-emerald-400">Upload Your App (Direct)</h3>
+                <div class="space-y-3">
+                    <input id="adm-name" class="w-full bg-black p-3 rounded border border-slate-700" placeholder="App Name">
+                    <input id="adm-link" class="w-full bg-black p-3 rounded border border-slate-700" placeholder="Download Link">
+                    <input id="adm-icon" class="w-full bg-black p-3 rounded border border-slate-700" placeholder="Icon URL">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="adm-cat" class="bg-black p-3 rounded border border-slate-700"><option>Games</option><option>Apps</option></select>
+                        <input id="adm-size" class="bg-black p-3 rounded border border-slate-700" placeholder="Size">
+                    </div>
+                    <textarea id="adm-desc" class="w-full bg-black p-3 rounded border border-slate-700" placeholder="Description"></textarea>
+                    <button onclick="adminUpload()" class="w-full bg-emerald-600 py-3 rounded font-bold">Upload Live</button>
+                </div>
+            </div>
+
+            <h3 class="text-white font-bold mb-2">Live Apps (Delete)</h3>
+            <div id="live-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 3. SETTINGS (Logo & Slider) -->
+        <div id="tab-settings" class="p-4 hide">
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-4">
+                <h3 class="font-bold text-blue-400">Website Customization</h3>
+                
+                <div>
+                    <label class="text-xs text-slate-400">Logo Image URL</label>
+                    <input id="set-logo" class="w-full bg-black p-3 rounded border border-slate-700 text-sm mt-1">
+                </div>
+
+                <div>
+                    <label class="text-xs text-slate-400">Slideshow Image 1 URL</label>
+                    <input id="set-slide1" class="w-full bg-black p-3 rounded border border-slate-700 text-sm mt-1">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400">Slideshow Image 2 URL</label>
+                    <input id="set-slide2" class="w-full bg-black p-3 rounded border border-slate-700 text-sm mt-1">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400">Slideshow Image 3 URL</label>
+                    <input id="set-slide3" class="w-full bg-black p-3 rounded border border-slate-700 text-sm mt-1">
+                </div>
+
+                <button onclick="saveSettings()" class="w-full bg-blue-600 py-3 rounded font-bold">Save Changes</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FIREBASE & LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, setDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // 🔥 PASTE SAME FIREBASE CONFIG HERE 🔥
+        const firebaseConfig = {
+          apiKey: "AIzaSyDHMX_4jemKrEIQHSHu7YnEYcRv4tC6Nn4",
+          authDomain: "hasnapp.firebaseapp.com",
+          projectId: "hasnapp",
+          storageBucket: "hasnapp.firebasestorage.app",
+          messagingSenderId: "140062122922",
+          appId: "1:140062122922:web:6e7d06d52971b9ea47c1d3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- AUTH ---
+        window.login = () => {
+            if(document.getElementById('admin-pass').value === "sonu") {
+                document.getElementById('login-view').classList.add('hide');
+                document.getElementById('dash-view').classList.remove('hide');
+                loadData();
+            } else { alert("Wrong Password"); }
+        }
+
+        // --- TABS ---
+        window.switchTab = (tab) => {
+            ['pending', 'manage', 'settings'].forEach(t => {
+                document.getElementById('tab-'+t).classList.add('hide');
+                document.getElementById('btn-'+t).classList.remove('active');
+            });
+            document.getElementById('tab-'+tab).classList.remove('hide');
+            document.getElementById('btn-'+tab).classList.add('active');
+        }
+
+        // --- DATA LOADING ---
+        async function loadData() {
+            // 1. Load Pending
+            const qP = query(collection(db, "apps"), where("status", "==", "pending"));
+            const snapP = await getDocs(qP);
+            let htmlP = '';
+            snapP.forEach(d => {
+                const a = d.data();
+                htmlP += `
+                <div class="bg-slate-900 p-3 rounded-lg border border-yellow-500/30">
+                    <div class="flex justify-between font-bold text-sm"><span>${a.name}</span> <span class="text-emerald-500">PAID</span></div>
+                    <div class="text-xs text-slate-400 mt-1">UTR: ${a.utr} <br> User: ${a.uploadedBy}</div>
+                    <div class="flex gap-2 mt-2">
+                        <button onclick="updateStatus('${d.id}', 'approved')" class="bg-emerald-600 px-3 py-1 rounded text-xs flex-1">Approve</button>
+                        <button onclick="deleteApp('${d.id}')" class="bg-red-600 px-3 py-1 rounded text-xs flex-1">Reject</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('pending-list').innerHTML = htmlP || '<p class="text-slate-500 text-sm">No pending requests.</p>';
+
+            // 2. Load Live
+            const qL = query(collection(db, "apps"), where("status", "==", "approved"), orderBy("timestamp", "desc"));
+            const snapL = await getDocs(qL);
+            let htmlL = '';
+            snapL.forEach(d => {
+                const a = d.data();
+                htmlL += `
+                <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <img src="${a.icon}" class="w-8 h-8 rounded bg-black">
+                        <span class="text-sm font-bold">${a.name}</span>
+                    </div>
+                    <button onclick="deleteApp('${d.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+            });
+            document.getElementById('live-list').innerHTML = htmlL;
+        }
+
+        // --- ACTIONS ---
+        window.adminUpload = async () => {
+            try {
+                await addDoc(collection(db, "apps"), {
+                    name: document.getElementById('adm-name').value,
+                    downloadLink: document.getElementById('adm-link').value,
+                    icon: document.getElementById('adm-icon').value,
+                    category: document.getElementById('adm-cat').value,
+                    size: document.getElementById('adm-size').value,
+                    description: document.getElementById('adm-desc').value,
+                    status: "approved", // Direct Live
+                    uploadedBy: "Admin",
+                    timestamp: Date.now()
+                });
+                alert("Uploaded Successfully!");
+                loadData();
+            } catch(e) { alert("Error: "+e.message); }
+        }
+
+        window.updateStatus = async (id, status) => {
+            await updateDoc(doc(db, "apps", id), { status: status });
+            alert("App Approved!");
+            loadData();
+        }
+
+        window.deleteApp = async (id) => {
+            if(confirm("Delete this app?")) {
+                await deleteDoc(doc(db, "apps", id));
+                loadData();
+            }
+        }
+
+        window.saveSettings = async () => {
+            const logo = document.getElementById('set-logo').value;
+            const s1 = document.getElementById('set-slide1').value;
+            const s2 = document.getElementById('set-slide2').value;
+            const s3 = document.getElementById('set-slide3').value;
+            
+            const slides = [s1, s2, s3].filter(url => url !== ""); // Remove empty
+
+            await setDoc(doc(db, "settings", "global"), {
+                logoUrl: logo,
+                slides: slides
+            });
+            alert("Settings Saved! Restart Public App to see changes.");
+        }
+    </script>
+</body>
+</html>
